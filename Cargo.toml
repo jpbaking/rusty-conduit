@@ -17,7 +17,7 @@ path = "src/main.rs"
 # Shared proxy engine (listeners, mux, HTTP/SOCKS, MITM, filter, logging); its modules are
 # re-exported from the crate root. `default-features = false` drops the regex-based
 # `routing` feature: rusty-conduit always routes `direct` with no rules.
-rusty-conduit-engine = { git = "https://github.com/jpbaking/rusty-conduit-engine", rev = "c2f1f8bee08b3ee70ff144d10c3119d59c7b418b", default-features = false, features = ["cli-support"] }
+rusty-conduit-engine = { git = "https://github.com/jpbaking/rusty-conduit-engine", rev = "71d62a7bc14ef1bc7de8d58282e6f7c29efc7192", default-features = false, features = ["cli-support"] }
 
 # Async runtime & utilities
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal", "fs", "io-std"] }
@@ -36,7 +36,7 @@ libc = "0.2"
 
 [dev-dependencies]
 # Shared unit-test fixtures (test CA, echo/origin servers, TLS client, log capture).
-rusty-conduit-engine = { git = "https://github.com/jpbaking/rusty-conduit-engine", rev = "c2f1f8bee08b3ee70ff144d10c3119d59c7b418b", default-features = false, features = ["cli-support", "test-support"] }
+rusty-conduit-engine = { git = "https://github.com/jpbaking/rusty-conduit-engine", rev = "71d62a7bc14ef1bc7de8d58282e6f7c29efc7192", default-features = false, features = ["cli-support", "test-support"] }
 # Integration-test fixtures (origin servers, MITM/TLS clients, CA generation). The engine
 # owns the runtime HTTP/TLS stack; these stay pure-Rust (`ring` provider, no OpenSSL / aws-lc).
 tokio-util = { version = "0.7", features = ["rt"] }
