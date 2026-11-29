@@ -37,7 +37,7 @@ pub const EXIT_FATAL: u8 = 1;
 /// merging succeeded, otherwise the CLI/env level, otherwise the default `INFO`), so the
 /// `FATAL` message can still honour `--log-level QUIET`.
 pub fn load_config(cli: CliInput) -> Result<Config, (config::ConfigError, LogLevel)> {
-    let fallback_level = cli.args.log_level.unwrap_or(LogLevel::Info);
+    let fallback_level = cli.args.mitm_log.log_level.unwrap_or(LogLevel::Info);
     let cfg = Config::from_cli(cli).map_err(|e| (e, fallback_level))?;
     cfg.validate().map_err(|e| (e, cfg.log_level))?;
     Ok(cfg)
@@ -164,10 +164,8 @@ pub async fn run(cfg: Config, logger: Logger) -> ExitCode {
 /// upstream TCP keepalive. The destination filter is handed to the direct dialer, which
 /// checks the domain and every resolved IP at dial time (v1.2.0 semantics).
 pub fn routing_state(cfg: &Config) -> Result<SharedRouting, RoutingSetupError> {
-    let dialer = DialerOptions {
-        filter: cfg.host_filter().map(Arc::new),
-        ..DialerOptions::default()
-    };
+    let mut dialer = DialerOptions::default();
+    dialer.filter = cfg.host_filter().map(Arc::new);
     RoutingState::from_input(&cfg.routing_input(), dialer).map(RoutingState::shared)
 }
 
@@ -226,7 +224,7 @@ pub fn build_engines_with(
             logging::format_timestamp(m.ca_not_after),
             humantime::format_duration(cfg.mitm_cert_ttl)
         ));
-        engines = engines.with_mitm(Arc::new(m.interceptor.clone()), false);
+        engines = engines.with_mitm(Arc::new(m.interceptor.clone()));
     }
     if cfg.socks_block_web {
         logger.info("SOCKS web blocking enabled: HTTP/HTTPS over SOCKS is rejected");
