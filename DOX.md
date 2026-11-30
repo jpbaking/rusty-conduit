@@ -263,7 +263,7 @@ When the user requests a durable behavior change, record it here or in the relev
 - **TCP keepalive and connection caps** — client/upstream keepalive settings and max-connection / cert-cache caps. Start: `src/config.rs` (`tcp_keepalive_settings`, `server_options`). Files: `docs/PERFORMANCE-AND-SIZING.md`.
 - **Graceful shutdown** — `Ctrl+C` / `SIGTERM` cancels the server, drains connections, stops the reaper, and flushes access logs. Start: `src/lib.rs` (`shutdown_signal`, `run`).
 - **Unit-test helpers** — the engine's `test-support` fixtures (log capture, echo/origin servers, test CA, TLS client), re-exported for the crate's unit tests. Start: `src/test_support.rs`. Files: `src/lib.rs` (`mod tests`).
-- **Build, packaging, and release** — CI lint/test/Docker build, tag-triggered multi-platform release archives (tag-derived `CONDUIT_RELEASE_VERSION`, pre-release detection) and multi-arch GHCR image. Start: `.github/workflows/release.yml`. Files: `.github/workflows/ci.yml`, `Dockerfile`, `.dockerignore`, `Cargo.lock`.
+- **Build, packaging, and release** — CI lint/test/Docker build (the Dockerfile builder caches compiled dependencies in a BuildKit cache mount, copied into the layer), Linux release binaries with a glibc 2.35 floor, tag-triggered multi-platform release archives (tag-derived `CONDUIT_RELEASE_VERSION`, pre-release detection) and multi-arch GHCR image. Start: `.github/workflows/release.yml`. Files: `.github/workflows/ci.yml`, `Dockerfile`, `.dockerignore`, `Cargo.lock`.
 - **User documentation** — marketing README with quick start, basic and advanced user guides, MITM CA guide, sizing, Docker guide, and TODO list. Start: `README.md`. Files: `docs/`, `LICENSE`.
 
 ## Child DOX Index

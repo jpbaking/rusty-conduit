@@ -14,7 +14,7 @@ This guide gets you up and running with `rusty-conduit` for everyday local and h
 
 Grab the archive for your OS and CPU architecture from the [GitHub Releases](https://github.com/jpbaking/rusty-conduit/releases) page:
 
-- **Linux:** `rusty-conduit-<version>-linux-amd64.tar.gz` or `linux-arm64.tar.gz`
+- **Linux:** `rusty-conduit-<version>-linux-amd64.tar.gz` or `linux-arm64.tar.gz` (glibc 2.35 or newer, such as Debian 12 or Ubuntu 22.04 and later)
 - **macOS:** `rusty-conduit-<version>-macos-arm64.tar.gz` (Apple Silicon) or `macos-amd64.tar.gz` (Intel)
 - **Windows:** `rusty-conduit-<version>-windows-amd64.zip` or `windows-arm64.zip`
 
