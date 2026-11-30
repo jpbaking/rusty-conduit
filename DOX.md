@@ -237,6 +237,8 @@ Run from the project root (matches `.github/workflows/ci.yml`):
 
 Docker image build: `docker build .` (CI builds the default target). Releases are cut by pushing a `v*` tag (`.github/workflows/release.yml`): the tag's `X.Y.Z` base must equal the `Cargo.toml` version (the build fails otherwise), every matrix build compiles with `CONDUIT_RELEASE_VERSION` set to the tag without its leading `v`, and a tag with a `-` pre-release suffix (for example `v2.3.0-beta.1`) publishes a GitHub pre-release.
 
+CI and release are shared: `.github/workflows/ci.yml` and `.github/workflows/release.yml` only call `cli-ci.yml` and `cli-release.yml` in `rusty-conduit-engine` at one pinned full commit SHA, which must be the same in all three CLIs (`rusty-conduit`, `rusty-conduit-ssh`, `rusty-conduit-switch`; the workspace's `scripts/check-workspace.py` checks this). Change the pipeline in the engine, push it, then bump the pin in all three CLIs together.
+
 ## User Preferences
 
 When the user requests a durable behavior change, record it here or in the relevant child DOX.md.

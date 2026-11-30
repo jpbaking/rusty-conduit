@@ -1,50 +1,53 @@
-# GOAL — Adopt rusty-conduit-engine v0.8.0
+# GOAL — Call the shared CI and release workflows from the engine (F-12)
 
 ## Goal
-- Goal ID: 20261129-adopt-engine-v0-8-0
-- Outcome: rusty-conduit builds on rusty-conduit-engine `v0.8.0` (tag), adopting the shared CLI flags (`shared_cli_flags!`), default-then-assign construction of the now `#[non_exhaustive]` engine option structs, and the one-argument `EngineHandlers::with_mitm`, with no user-visible change.
-- Done when: the Full verification command exits 0; `Cargo.toml` pins `tag = "v0.8.0"` and no file names `v0.7.0` as the engine tag; the three CLIs' `--help` outputs stay byte-identical to the saved `main` outputs; every phase `## Verify` passes.
+- Goal ID: 20261130-shared-cli-workflows
+- Outcome: `rusty-conduit`'s CI and release workflows are thin callers of the engine's `cli-ci.yml` and `cli-release.yml` at commit `171df61482fae07c44cd83da7b77e85bc69aaa8b`, documented in `DOX.md`.
+- Done when: `.github/workflows/ci.yml`, `.github/workflows/release.yml`, and `DOX.md` are byte-identical to the planner's scratch commit `087a466e00410d0ffd23a51a8bd2446825d4f6ea`, and the Full verification command exits 0.
 - Goal status: completed
 - Goal status meaning: drafting | approved | executing | blocked-on-human | in-review | awaiting-acceptance | completed | abandoned
 - Last completed phase: phase-0002
 
 ## Execution
 - Execution mode: delegated
-- Planner tier: Claude Code (Fable 5)
-- Executor tier: opencode Ornith apex (`remote-lm/ornith-1.5-35b-a3b-apex-mtp`) via the herdr-subagent skill
-- Full verification: cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && python3 scripts/check-pure-rust-crypto.py
+- Planner tier: Claude Fable 5 (plans, pre-verifies every phase in the scratch worktree `/tmp/rusty-conduit-f12`, reviews, accepts)
+- Executor tier: opencode with `remote-lm/nvidia-nemotron-3.5-bolt-74b-a9b-24gb` (Nemotron, opencode's default model) in a herdr pane
+- Full verification: cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && python3 scripts/check-pure-rust-crypto.py && docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.7 .github/workflows/*.yml && git diff --exit-code 087a466e00410d0ffd23a51a8bd2446825d4f6ea -- .github DOX.md src tests docs
 
 ## Git
 - Repository: yes
 - Strategy: isolated-branch
 - Starting branch: main
-- Work branch: goal/20261129-adopt-engine-v0-8-0
-- Baseline commit: 7a3b6dbc6c12f8903489b1ca9eda429b6358c550
-- Starting upstream at start: origin/main@7a3b6dbc6c12f8903489b1ca9eda429b6358c550
+- Work branch: goal/20261130-shared-cli-workflows
+- Baseline commit: a66769c0fd1308eada77b855f296f61f67cbb98f
+- Starting upstream at start: origin/main@a66769c0fd1308eada77b855f296f61f67cbb98f
 - Work upstream at start: none
 
 ## Phases
-- [done] phase-0001 — Adopt engine v0.8.0
-- [done] phase-0002 — Help-output and workspace consistency check
+- [done] phase-0001 — Call the engine's shared CI and release workflows
+- [done] phase-0002 — Document the shared workflows in DOX.md
 
 ## Handoff
 - Current position: completed
 - Next role: planner
 - Next action: none
-- Last verified evidence: Gate D Full verification exit 0 (98 tests passed); workspace check OK
+- Last verified evidence: Gate D Full verification exit 0, 2026-11-30
 - Blockers: none
 
 ## Review
-- Reviewed by: planner, Claude Code (Fable 5), 2026-11-29
-- Verification result: pass — Full verification exit 0 (98 tests passed, 0 failed); help outputs byte-identical to main (CLIs) / About view names v0.8.0 (GUI); scripts/check-workspace.py OK
-- Diff reviewed: baseline..HEAD read in full: the saved consumer patch exactly (git apply -R --check), engine pin(s), engine-only Cargo.lock entry, the doc edits named in phase-0001 (GUI: plus the rebuilt src-tauri/ui/dist); all within phase-0001 Scope: In
-- Findings: none open (plan defects found and fixed during execution: the Verify grep matched the ledger itself; a lock-edge re-resolution in rusty-conduit-switch was restored)
+- Reviewed by: planner (Claude Fable 5), 2026-11-30
+- Verification result: Full verification exit 0: cargo fmt --check, clippy -D warnings, 98 tests passed, PURE_RUST_CRYPTO_OK, actionlint clean, .github/DOX.md/src/tests/docs identical to 087a466
+- Diff reviewed: a66769c..HEAD, read in full; 3 non-ledger paths (.github/workflows/ci.yml, .github/workflows/release.yml, DOX.md), all inside a phase's Scope; every commit carries the Goal-ID; no merges or foreign commits
+- Findings: none. The callers only run on GitHub once the engine commit 171df61 is pushed
 
 ## Log
-- created ledger with 2 phases from the engine goal's consumer patch (/tmp/rce-v080-consumer-patches/rusty-conduit.patch); plan approved by the user 2026-11-29 ("start the consumer goals: yes please" after the engine v0.8.0 release)
-- execution started; phase-0001 delegated to opencode Ornith (herdr sub-adopt)
-- phase-0001 executor completed all migration work: applied /tmp/rce-v080-consumer-patches/rusty-conduit.patch (src/config.rs, src/lib.rs); Cargo.toml tag v0.7.0->v0.8.0 (2 lines); Cargo.lock refreshed (engine only); DOX.md tag + clap-flags docs updated. Verify: cargo fmt --check, clippy --all-targets --locked -- -D warnings, cargo test --locked (98 passed), crypto script all pass. Blocked on `! git grep -n 'tag = "v0.7.0"'` self-matching the tracked ledger (no source/config/doc file references v0.7.0)
-- planner answered the phase-0001 escalation (Verify grep matched the ledger itself; scoped to exclude .goal-ledger in all four consumer ledgers), re-ran Verify, and closed phase-0001
-- phase-0002 begun by planner; help outputs identical
-- Gate D passed (planner); goal awaiting user acceptance
-- 2026-11-29 user accepted the result and chose a squash merge into main and a push; ledger completed
+- created ledger with 2 phases. Roadmap follow-up F-12 (workspace `docs/OPTIMIZATION.md`), caller side. The user chose the engine as host and full-SHA pins (2026-11-30); the engine templates are merged locally as `171df61482fae07c44cd83da7b77e85bc69aaa8b` (goal `20261130-cli-workflow-templates`), not pushed yet, so these callers only run on GitHub after the user pushes the engine first
+- 2026-11-30: user approved the plan, the goal branch, execution, and a local squash merge into main after a clean Gate D, with no push (Gates A–C)
+- delegated phase-0001 to opencode (Nemotron) in herdr, with prepared commit message files
+- 2026-11-30: executor completed phase-0001; workflows are thin callers of cli-ci.yml and cli-release.yml at 171df61482fae07c44cd83da7b77e85bc69aaa8b; Verify block passes (actionlint, git diff vs scratch commit, git diff --quiet HEAD -- DOX.md all exit 0).
+- planner reviewed phase-0001: workflows identical to 087a466, DOX.md untouched, validator clean
+- delegated phase-0002 to the same opencode (Nemotron) session
+- 2026-11-30: executor completed phase-0002; DOX.md now has the "CI and release are shared:" paragraph pinned to engine SHA 171df61482fae07c44cd83da7b77e85bc69aaa8b; Verify block passes (git diff vs scratch commit exit 0; grep -c "CI and release are shared:" exit 0).
+- closed phase-0002 (executor); validator clean after each phase
+- planner ran Gate D: passed
+- 2026-11-30: accepted under the user's up-front approval; squash-merged into main as one commit, goal branch deleted, nothing pushed
